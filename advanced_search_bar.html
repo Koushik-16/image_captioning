@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Search Bar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --text-main: #202124;
+            --text-muted: #5f6368;
+            --border-color: #dfe1e5;
+            --primary-blue: #1a73e8;
+            --primary-blue-hover: #1b66c9;
+            --danger-red: #ea4335;
+            --shadow-hover: 0 1px 6px rgba(32, 33, 36, 0.28);
+            --shadow-panel: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 60px 20px;
+        }
+
+        /* Header */
+        .brand {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            letter-spacing: -0.5px;
+        }
+        .brand-blue { color: var(--primary-blue); }
+        .brand-red { color: var(--danger-red); }
+
+        /* Main Search Container */
+        .search-container {
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 5px 8px 5px 16px;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        .search-bar:hover, .search-bar:focus-within {
+            box-shadow: var(--shadow-hover);
+            border-color: transparent;
+        }
+
+        .icon-search {
+            width: 20px;
+            height: 20px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .search-input {
+            flex-grow: 1;
+            border: none;
+            outline: none;
+            padding: 10px 12px;
+            font-size: 16px;
+            color: var(--text-main);
+            background: transparent;
+        }
+
+        .search-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-clear {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            display: none;
+            padding: 4px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .btn-clear:hover {
+            color: var(--text-main);
+            background-color: #f1f3f4;
+        }
+
+        .btn-clear.visible {
+            display: flex;
+        }
+
+        .btn-clear svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .divider {
+            width: 1px;
+            height: 24px;
+            background-color: var(--border-color);
+            margin: 0 4px;
+        }
+
+        .select-filter {
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            padding-right: 20px;
+            appearance: none;
+            -webkit-appearance: none;
+            position: relative;
+        }
+
+        .select-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .select-wrapper::after {
+            content: '';
+            position: absolute;
+            right: 4px;
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 5px solid var(--text-muted);
+            pointer-events: none;
+        }
+
+        .select-filter:hover {
+            color: var(--text-main);
+        }
+
+        .btn-go {
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 24px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            outline: none;
+        }
+
+        .btn-go:hover {
+            background-color: var(--primary-blue-hover);
+        }
+
+        /* Advanced Options Toggle */
+        .advanced-toggle-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 12px;
+        }
+
+        .advanced-toggle {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s;
+        }
+
+        .advanced-toggle:hover {
+            color: var(--primary-blue);
+        }
+
+        .chevron {
+            width: 14px;
+            height: 14px;
+            transition: transform 0.3s ease;
+        }
+
+        .advanced-toggle.open .chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Advanced Panel */
+        .advanced-panel {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-panel);
+            margin-top: 10px;
+            padding: 24px;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            visibility: hidden;
+        }
+
+        .advanced-panel.open {
+            max-height: 400px;
+            opacity: 1;
+            visibility: visible;
+            overflow: visible;
+        }
+
+        .advanced-header {
+            font-size: 16px;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .advanced-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: white;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-blue);
+        }
+
+        /* Global Search Toggle Switch */
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+
+        .toggle-input {
+            display: none;
+        }
+
+        .toggle-track {
+            width: 36px;
+            height: 20px;
+            background-color: #cbd5e1;
+            border-radius: 20px;
+            position: relative;
+            transition: background-color 0.3s;
+        }
+
+        .toggle-thumb {
+            width: 16px;
+            height: 16px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .toggle-input:checked + .toggle-track {
+            background-color: var(--primary-blue);
+        }
+
+        .toggle-input:checked + .toggle-track .toggle-thumb {
+            transform: translateX(16px);
+        }
+
+        .toggle-label {
+            margin-left: 10px;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+        
+        .toggle-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-left: 46px;
+            margin-top: 2px;
+        }
+
+        /* Date Range */
+        .date-range {
+            display: flex;
+            gap: 12px;
+            grid-column: span 2;
+        }
+
+        .date-input-group {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0 12px;
+            background: white;
+        }
+        
+        .date-input-group:focus-within {
+            border-color: var(--primary-blue);
+        }
+
+        .date-input-group span {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-right: 8px;
+        }
+
+        .date-input-group input {
+            border: none;
+            outline: none;
+            padding: 8px 0;
+            font-size: 14px;
+            width: 100%;
+            background: transparent;
+            font-family: inherit;
+        }
+
+        /* Panel Footer */
+        .panel-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-reset {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .btn-reset:hover {
+            background-color: #f1f3f4;
+            color: var(--text-main);
+        }
+
+        .btn-apply {
+            background: var(--text-main);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn-apply:hover {
+            background: #000;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #323232;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            color: #81c995;
+            width: 20px;
+            height: 20px;
+        }
+
+        .toast-content h4 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .toast-content p {
+            font-size: 12px;
+            color: #dadce0;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .select-wrapper, .divider {
+                display: none;
+            }
+            .advanced-grid {
+                grid-template-columns: 1fr;
+            }
+            .date-range {
+                flex-direction: column;
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="brand">
+        <span class="brand-blue">Search</span><span class="brand-red">App</span>
+    </div>
+
+    <div class="search-container">
+        
+        <form id="search-form">
+            <div class="search-bar">
+                <svg class="icon-search" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+
+                <input type="text" id="search-input" class="search-input" placeholder="Search anything..." autocomplete="off">
+
+                <div class="search-tools">
+                    <button type="button" id="clear-btn" class="btn-clear" title="Clear">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+
+                    <div class="divider"></div>
+
+                    <div class="select-wrapper">
+                        <select id="quick-filter" class="select-filter">
+                            <option value="all">All words</option>
+                            <option value="exact">Exact phrase</option>
+                            <option value="manual">Manual search</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-go">Go</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="advanced-toggle-container">
+            <button type="button" id="toggle-advanced" class="advanced-toggle">
+                Advanced Options
+                <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div id="advanced-panel" class="advanced-panel">
+            <div class="advanced-header">Advanced Search Filters</div>
+            
+            <div class="advanced-grid">
+                <div class="form-group">
+                    <label for="folder-select">Search in Folder</label>
+                    <select id="folder-select" class="form-control">
+                        <option value="all">All Folders</option>
+                        <option value="documents">Documents</option>
+                        <option value="images">Images</option>
+                        <option value="archives">Archives</option>
+                        <option value="shared">Shared with me</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="justify-content: center;">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="global-search" class="toggle-input">
+                        <div class="toggle-track">
+                            <div class="toggle-thumb"></div>
+                        </div>
+                        <span class="toggle-label">Global Search</span>
+                    </label>
+                    <div class="toggle-desc">Include external networks and web sources.</div>
+                </div>
+
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label>Date Range</label>
+                    <div class="date-range">
+                        <div class="date-input-group">
+                            <span>From:</span>
+                            <input type="date" id="date-from">
+                        </div>
+                        <div class="date-input-group">
+                            <span>To:</span>
+                            <input type="date" id="date-to">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel-footer">
+                <button type="button" id="reset-advanced" class="btn-reset">Reset</button>
+                <button type="button" id="apply-advanced" class="btn-apply">Apply Filters</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Custom Toast Alert -->
+    <div id="toast" class="toast">
+        <svg class="toast-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <div class="toast-content">
+            <h4>Search Executed</h4>
+            <p id="toast-msg">Searching for: ...</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchForm = document.getElementById('search-form');
+            const searchInput = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-btn');
+            const toggleAdvancedBtn = document.getElementById('toggle-advanced');
+            const advancedPanel = document.getElementById('advanced-panel');
+            
+            // Filters
+            const quickFilter = document.getElementById('quick-filter');
+            const folderSelect = document.getElementById('folder-select');
+            const dateFrom = document.getElementById('date-from');
+            const dateTo = document.getElementById('date-to');
+            const globalSearch = document.getElementById('global-search');
+
+            // Handle Input clearing
+            searchInput.addEventListener('input', () => {
+                if (searchInput.value.length > 0) {
+                    clearBtn.classList.add('visible');
+                } else {
+                    clearBtn.classList.remove('visible');
+                }
+            });
+
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                clearBtn.classList.remove('visible');
+                searchInput.focus();
+            });
+
+            // Toggle Advanced Panel
+            toggleAdvancedBtn.addEventListener('click', () => {
+                toggleAdvancedBtn.classList.toggle('open');
+                advancedPanel.classList.toggle('open');
+            });
+
+            // Panel Buttons
+            document.getElementById('reset-advanced').addEventListener('click', () => {
+                folderSelect.value = 'all';
+                dateFrom.value = '';
+                dateTo.value = '';
+                globalSearch.checked = false;
+            });
+
+            document.getElementById('apply-advanced').addEventListener('click', () => {
+                advancedPanel.classList.remove('open');
+                toggleAdvancedBtn.classList.remove('open');
+                searchInput.focus();
+            });
+
+            // Form Submit
+            searchForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const query = searchInput.value.trim() || 'Empty Search';
+                const filterText = quickFilter.options[quickFilter.selectedIndex].text;
+                
+                showToast(`"${query}" (${filterText})`);
+            });
+
+            // Toast Logic
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            let toastTimeout;
+
+            function showToast(message) {
+                toastMsg.textContent = message;
+                toast.classList.add('show');
+                
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
